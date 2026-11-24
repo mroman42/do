@@ -14,18 +14,18 @@
 (require "normDo.rkt")
 
 (define prevalence
-  (distribution ['(i) 1/3] ['(h) 2/3]))
+  (distribution ['(I) 1/3] ['(H) 2/3]))
 
 (define (channel patient)
   (match patient
-    ['i  (distribution ['(p) 3/4] ['(n) 1/4])]
-    ['h  (distribution ['(p) 1/2] ['(n) 1/2])]))
+    ['I  (distribution ['(P) 3/4] ['(N) 1/4])]
+    ['H  (distribution ['(P) 1/2] ['(N) 1/2])]))
 
 (define (single-test-problem)
   (do
       (patient) <- prevalence
       (test) <- (channel patient)
-      () <- (observe 'p test)
+      () <- (observe 'P test)
       return (patient)))
 
 (define (single-test-problem-1)
@@ -36,8 +36,8 @@
 (define (single-test-problem-2)
   (do
       (patient) <- prevalence
-      return (patient (do (test) <- (channel patient)
-                          return (test)))))
+      return ((do (test) <- (channel patient)
+                  return (patient test)))))
 
 (define (single-test-problem-m2)
   (do
@@ -49,22 +49,21 @@
   (do
       (patient) <- prevalence
       (test) <- (channel patient)
-      return (patient test (do () <- (observe 'p test)
-                               return ()))))
+      return ((do () <- (observe 'P test)
+                  return (patient test)))))
 
 (define (single-test-problem-m3)
   (do
       (patient) <- prevalence
       (test) <- (channel patient)
-      () <- (observe 'p test)
+      () <- (observe 'P test)
       return (patient test)))
-
 
 (define (single-test-problem-r)
   (do
       (patient) <- prevalence
       (test) <- (channel patient)
-      () <- (observe 'p test)
+      () <- (observe 'P test)
       return (patient)))
 
 (printf "SINGLE TEST PROBLEM.~n~n")
@@ -85,7 +84,7 @@
 ;; The unclear test problem is a modification of the test problem where we hold
 ;; some uncertainty about the result itself.
 (define uncertainty
-  (distribution ['(p) 3/4] ['(n) 1/4]))
+  (distribution ['(P) 3/4] ['(N) 1/4]))
 
 (define (unclear-test-problem-pearl)
   (do 
@@ -94,7 +93,6 @@
       (test) <- (channel patient)
       () <- (observe test result)
       return (patient)))
-
 
 (define (unclear-test-problem-jeffrey)
   (do 
@@ -127,7 +125,6 @@
       (patient) <- prevalence
       return (result patient)))
 
-
 (define (unclear-test-problem-pearl-3)
   (do 
       (result) <- uncertainty
@@ -155,23 +152,23 @@
 (define (unclear-test-problem-pearl-u1)
   (do 
       (result) <- uncertainty
-      return (result (do (patient) <- prevalence
-                         return (patient)))))
+      return ((do (patient) <- prevalence
+                  return (result patient)))))
 
 (define (unclear-test-problem-pearl-u2)
   (do 
       (result) <- uncertainty
       (patient) <- prevalence
-      return (result patient (do (test) <- (channel patient)
-                                 return (test)))))
+      return ((do (test) <- (channel patient)
+                  return (result patient test)))))
 
 (define (unclear-test-problem-pearl-u3)
   (do 
       (result) <- uncertainty
       (patient) <- prevalence
       (test) <- (channel patient)
-      return (result patient test (do () <- (observe test result)
-                                      return ()))))
+      return ((do () <- (observe test result)
+                  return (result patient test)))))
   
 
 (displayln "Claim B.3 - Section 1.2.")
@@ -197,31 +194,31 @@
 (define (unclear-test-problem-jeffrey-2)
   (do 
       (result) <- uncertainty
-      return (result (do (patient) <- prevalence
-                          return (patient)))))
+      return ((do (patient) <- prevalence
+                  return (result patient)))))
 
 (define (unclear-test-problem-jeffrey-3)
   (do 
       (result) <- uncertainty
-      return (result (do (patient) <- prevalence
-                          (test) <- (channel patient)
-                          return (patient test)))))
+      return ((do (patient) <- prevalence
+                  (test) <- (channel patient)
+                  return (result patient test)))))
 
 (define (unclear-test-problem-jeffrey-a4)
   (do 
       (result) <- uncertainty
-      return (result (do (patient) <- prevalence
-                          (test) <- (channel patient)
-                          return (patient test (do () <- (observe test result)
-                                              return ()))))))
+      return ((do (patient) <- prevalence
+                  (test) <- (channel patient)
+                  return ((do () <- (observe test result)
+                              return (result patient test)))))))
 
 (define (unclear-test-problem-jeffrey-4)
   (do 
       (result) <- uncertainty
-      return (result (do (patient) <- prevalence
+      return ((do (patient) <- prevalence
                           (test) <- (channel patient)
                           () <- (observe test result)
-                          return (patient test)))))
+                          return (result patient test)))))
 
 (define (unclear-test-problem-jeffrey-r1)
   (do 
@@ -245,9 +242,9 @@
 (define (unclear-test-problem-jeffrey-u2)
   (do 
       (result) <- uncertainty
-      return (result (do (patient) <- prevalence
-                          return (patient (do (test) <- (channel patient)
-                                              return (test)))))))
+      return ((do (patient) <- prevalence
+                  return ((do (test) <- (channel patient)
+                              return (result patient test)))))))
 
 
 (displayln "Claim B.4 - Section 1.2.")

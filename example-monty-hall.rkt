@@ -27,7 +27,7 @@
 ;; PRIZE
 ;;
 ;; The prize is behind one of the doors; we assume it is distributed uniformly.
-(define uniformDoor (uniform '(l) '(m) '(r)))
+(define uniformDoor (uniform '(L) '(M) '(R)))
 
 ;; HOST.
 ;;
@@ -36,17 +36,17 @@
 ;; the car.
 (define (host-given-choice car choice)
   (match (cons car choice)
-    [(cons 'l 'l)  (uniform '(m) '(r))]
-    [(cons 'l 'm)  (uniform '(r))]
-    [(cons 'l 'r)  (uniform '(l))]
-    [(cons 'm 'l)  (uniform '(r))]
-    [(cons 'm 'm)  (uniform '(l) '(r))]
-    [(cons 'm 'r)  (uniform '(l))]
-    [(cons 'r 'l)  (uniform '(m))]
-    [(cons 'r 'm)  (uniform '(l))]
-    [(cons 'r 'r)  (uniform '(l) '(m))]))
+    [(cons 'L 'L)  (uniform '(M) '(R))]
+    [(cons 'L 'M)  (uniform '(R))]
+    [(cons 'L 'R)  (uniform '(L))]
+    [(cons 'M 'L)  (uniform '(R))]
+    [(cons 'M 'M)  (uniform '(L) '(R))]
+    [(cons 'M 'R)  (uniform '(L))]
+    [(cons 'R 'L)  (uniform '(M))]
+    [(cons 'R 'M)  (uniform '(L))]
+    [(cons 'R 'R)  (uniform '(L) '(M))]))
 
-(define (host car) (host-given-choice car 'm))
+(define (host car) (host-given-choice car 'M))
 
 ;; FORMULATION.
 ;;
@@ -67,14 +67,14 @@
   (leftDo Norm
     (prize) <- uniformDoor
     (door) <- (host prize)
-    () <- (observe 'l door)
+    () <- (observe 'L door)
     return (prize)))
 
 (define (r-monty-hall)
   (rightDo Norm
     (prize) <- uniformDoor
     (door) <- (host prize)
-    () <- (observe 'l door)
+    () <- (observe 'L door)
     return (prize)))
 
 
@@ -85,7 +85,7 @@
         (prize) <- uniformDoor
         (door) <- (host prize)
         return (prize door))
-      () <- (observe 'l door)
+      () <- (observe 'L door)
       return (prize))
 
  )
@@ -93,7 +93,7 @@
 
   (do (prize) <- uniformDoor
       (door) <- (do (door) <- (host prize)
-                    () <- (observe 'l door)
+                    () <- (observe 'L door)
                     return (door))
       return (prize))
 
@@ -124,8 +124,8 @@
 
 (define (monty-hall-2)
   (do (prize) <- uniformDoor
-      return (prize (do (door) <- (host prize)
-                        return (door)))))
+      return ((do (door) <- (host prize)
+                  return (prize door)))))
 
 (define (monty-hall-m1)
   (do (prize) <- uniformDoor
@@ -135,19 +135,19 @@
 (define (monty-hall-3)
   (do (prize) <- uniformDoor
       (door) <- (host prize)
-      return (prize door (do () <- (observe 'l door)
-                        return ()))))
+      return ((do () <- (observe 'L door)
+                  return (prize door)))))
 
 (define (monty-hall-m2)
   (do (prize) <- uniformDoor
       (door) <- (host prize)
-      () <- (observe 'l door)
+      () <- (observe 'L door)
       return (prize door)))
 
 (define (monty-hall-r)
   (do (prize) <- uniformDoor
       (door) <- (host prize)
-      () <- (observe 'l door)
+      () <- (observe 'L door)
       return (prize)))
 
 
@@ -170,32 +170,32 @@
 
 (define (r-monty-hall-2)
   (do (prize) <- uniformDoor
-      return (prize (do (door) <- (host prize)
-                        return (door)))))
+      return ((do (door) <- (host prize)
+                  return (prize door)))))
 
 (define (r-monty-hall-3)
   (do (prize) <- uniformDoor
-      return (prize (do (door) <- (host prize)
-                         return (door (do () <- (observe 'l door)
-                                          return ()))))))
+      return ((do (door) <- (host prize)
+                         return ((do () <- (observe 'L door)
+                                     return (prize door)))))))
 
 (define (r-monty-hall-m2)
   (do (prize) <- uniformDoor
-      return (prize (do (door) <- (host prize)
-                         () <- (observe 'l door)
-                         return (door)))))
+      return ((do (door) <- (host prize)
+                  () <- (observe 'L door)
+                  return (prize door)))))
 
 (define (r-monty-hall-m1)
   (do (prize) <- uniformDoor
       (door) <- (do (door) <- (host prize)
-                    () <- (observe 'l door)
+                    () <- (observe 'L door)
                     return (door))
       return (prize door)))
 
 (define (r-monty-hall-r)
   (do (prize) <- uniformDoor
       (door) <- (do (door) <- (host prize)
-                    () <- (observe 'l door)
+                    () <- (observe 'L door)
                     return (door))
       return (prize)))
 
