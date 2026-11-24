@@ -175,9 +175,8 @@ magmad using the standard encoding of distributions as formal sums.
 
 (define (distribution->string xs)
   (define/match (go xs)
-    [('()) ">"]
+    [('()) ""]
     [((cons (list x v) xs))
      (string-append " + " (term->string x v) (go xs))])
   (match xs ['() "⊥"] [(cons (list x v) xs)
-                       (string-append "<" (term->string x v)
-                                      (go xs))]))
+                       (string-append (term->string x v) (go xs))]))
