@@ -12,7 +12,11 @@ REPL. Alternatively, `racket main.rkt` executes all of the claims.
 
 |#
 
+(require "normDo.rkt")
+(provide (all-from-out "normDo.rkt"))
+
 (require "example-monty-hall.rkt") 
 (require "example-test-problem.rkt")
 (require "example-donotation.rkt")
 (require "example-frontdoor.rkt")
+

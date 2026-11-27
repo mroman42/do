@@ -223,11 +223,11 @@
 (define (unclear-test-problem-jeffrey-r1)
   (do 
       (result) <- uncertainty
-      (patient) <- (do (patient) <- prevalence
+      (patient test) <- (do (patient) <- prevalence
                        (test) <- (channel patient)
                        () <- (observe test result)
-                       return (patient))
-      return (result patient)))
+                       return (patient test))
+      return (result patient test)))
 
 (define (unclear-test-problem-jeffrey-r2)
   (do 
@@ -254,7 +254,7 @@
 (printf "    (iii) ~a~n" (unclear-test-problem-jeffrey-u2))
 (printf "    (μ2)  ~a~n" (unclear-test-problem-jeffrey-3))
 (printf "    (iv)  ~a~n" (unclear-test-problem-jeffrey-a4))
-(printf "    (μ2)  ~a~n" (unclear-test-problem-jeffrey-4))
+(printf "    (μ3)  ~a~n" (unclear-test-problem-jeffrey-4))
 (printf "(μ1)  ~a~n" (unclear-test-problem-jeffrey-r1))
 (printf "(π)   ~a~n" (unclear-test-problem-jeffrey-r2))
 (printf "~n~n")

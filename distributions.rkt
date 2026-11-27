@@ -163,15 +163,11 @@ magmad using the standard encoding of distributions as formal sums.
 
 
 ;; DISPLAYING DISTRIBUTIONS.
-(require "format-strike.rkt")
-
 (define (list->string xs)
   (apply format (string-join (make-list (length xs) "~a") "") xs))
 
 (define (term->string x v)
-  (if (member (uniform) x)
-      (strike-ansi (format "~a[~a]" v (list->string x)))
-      (format "~a[~a]" v (list->string x))))
+      (format "~a[~a]" v (list->string x)))
 
 (define (distribution->string xs)
   (define/match (go xs)
