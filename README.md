@@ -17,13 +17,10 @@ modest; the code is not verified nor it formalizes any of the proofs of the
 paper beyond checking its computations. The main contribution is an
 implementation of left-associative do-notation.
 
-Finally, note that the reviewers have suggested to change the notation and
-descriptions of the computations of the first version of the article. The
-version of the article that we provide with this submission is the updated
-version: the implementation has been modified so that its notation matches this
-updated version. The public version on the arXiv
-<https://arxiv.org/pdf/2510.01131> contains the previous notation at the time of
-review.
+This artifact matches the notation from the camera-ready version of the POPL
+submission. We also keep a public version on the arXiv
+<https://arxiv.org/pdf/2510.01131>.
+
 
 
 ### List of Claims
@@ -184,8 +181,3 @@ The artifact contains 9 Racket source code files.
    
  - `normDo.rkt`: Provides an implementation of left-associating do-notation
    specifically for the normalized distributions magmad.
- 
- - `format-strike.rkt`: Optionally enables displaying cancelled terms of a
-   distribution with striked-through text. It does not necessarily work on
-   older terminals, the DrRacket environment, or the less command; it is
-   disabled by default.
