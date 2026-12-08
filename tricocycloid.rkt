@@ -65,7 +65,7 @@
 (define (adraw p)
   (match p
     [(al x)     (format "~a" x)]
-    [(a⊕ x p y) (format "(~a ⊕{~a} ~a)" (adraw x) p (adraw y))]))
+    [(a⊕ p x y) (format "(~a ⊕{~a} ~a)" (adraw x) p (adraw y))]))
 
 (struct al (a)
   #:transparent
@@ -73,7 +73,7 @@
   [(define (write-proc x port mode)
      (fprintf port "~a" (al-a x)))])
 
-(struct a⊕ (x p y)
+(struct a⊕ (p x y)
   #:transparent
   #:methods gen:custom-write
   [(define (write-proc x port mode)
@@ -81,35 +81,89 @@
 
 
 
-;; Associate an algebra expression to the right.
-(define (rightTurn trico e)
-  (match trico
-    [(tricocycloid • ◦ ∗)
-     (match e
-       [(al x)               (al x)]
-       [(a⊕ (al x) p y)      (a⊕ (al x) p y)]
-       [(a⊕ (a⊕ x q y) p z)  (a⊕ x (• p q) (a⊕ y (◦ p q) z))])]))
 
-(define (leftTurn trico e)
-  (match trico
-    [(tricocycloid • ◦ ∗)
-     (match e
-       [(al x)               (al x)]
-       [(a⊕ x p (al y))      (a⊕ x p (al y))]
-       [(a⊕ x p (a⊕ y q z))  (a⊕ (a⊕ x (∗ (◦ (∗ p) (∗ q))) y) (∗ (• (∗ p) (∗ q))) z)])]))
 
-(define (swapTurn trico e)
-  (match trico
-    [(tricocycloid • ◦ ∗)
-     (match e
-       [(al x)          (al x)]
-       [(a⊕ x p y)      (a⊕ y (∗ p) x)])]))
 
-(define (rightAssoc trico e)
-  (match trico
-    [(tricocycloid • ◦ ∗)
-     (match e
-       [(al x)          (al x)]
-       [(a⊕ (al x) p y) (a⊕ (al x) p (rightAssoc trico y))]
-       [(a⊕ x p y)      (rightAssoc (rightTurn trico (a⊕ x p y)))])]))
 
+;; (define (leftAssoc trico e)
+;;   (match trico [(tricocycloid • ◦ ∗)
+;;      (match e
+;;        [(al x)          (al x)]
+;;        [(a⊕ p e (al y)) (a⊕ p (leftAssoc trico e) (al y))]
+;;        [(a⊕ p e1 e2)    (leftAssoc trico (leftTurn trico (a⊕ p e1 e2)))])]))
+
+
+
+;; ;; Rewriting the tricocycloid.
+;; (define (appears? trico x e)
+;;   (match trico [(tricocycloid • ◦ ∗)
+;;                 (match (list x e)
+;;                   [(list x (al x)) #t]
+;;                   [(list x (al y)) #f]
+;;                   [(a⊕ p e1 e2) (or (appears? x e2) (appears? x e1))])]))
+
+;; (define (only? x e)
+;;   (match (list x e)
+;;     [(list x (al x)) #t]
+;;     [(list x e1)     #f]))
+
+;; (define (bringTwoBranches trico x p e1 e2)
+;;   (let* ([a1 (bring trico x e1)]
+;;          [a2 (bring trico x e2)]
+;;          [a  (a⊕ p a1 a2)])
+    
+;;     (match (list x a1 a2)
+      
+;;       ;; 1. Whole and whole: collapse.
+;;       [(list x (al x) (al x))
+;;        (collapseTurn trico a)]
+      
+;;       ;; 2. Whole and nothing: stay.
+;;       [(list x (al x) (al y))
+;;        a]
+      
+;;       ;; 3. Whole and expression: merge.
+;;       [(list x (al x) (a⊕ p1 (al x) e2))
+;;        (onLeftBranch (collapseTurn trico) (leftTurn a))]
+
+;;       ;; 4. Nothing and whole: swap.
+;;       [(list x (al y) (al x))
+;;        (swapTurn trico a)]
+      
+;;       ;; 5. Nothing and nothing: stay.
+;;       [(list x (al y) (al z))
+;;        a]
+
+;;       ;; 6. Nothing and expression: merge and swap.
+;;       [(list x (al y) (a⊕ p1 (al x) e2))
+;;        (rightTurn (onLeftBranch swapTurn (leftTurn a)))]
+      
+;;       ;; 7. Expression and whole: merge.
+;;       [(list x (a⊕ p1 (al x) e1) (al x))
+;;        (onLeftBranch collapseTurn (leftTurn (onRightBranch swapTurn (rightTurn a))))]
+
+;;       ;; 8. Expression and nothing: associate.
+;;       [(list x (a⊕ p1 (al x) e1) (al y))
+;;        (rightTurn a)]
+
+;;       ;; 9. Expression and expression: good luck.
+;;       [(list x (a⊕ p1 (al x) e1) (a⊕ p2 (al x) e2))
+;;        (onLeftBranch collapseTurn
+;;                      (leftTurn
+;;                       (onRightBranch rightTurn 
+;;                                      (onRightBranch (onLeftBranch swapTurn)
+;;                                                     (onRightBranch leftTurn
+;;                                                                    (rightTurn a))))))])))
+
+;; (define (bring trico x e)
+;;   (match e
+;;     [(al y)                                        e]
+;;     [(a⊕ p e1 e2) (bringTwoBranches trico x p e1 e2)]))
+
+;; (bring interval 'b (a⊕ 1/3 (a⊕ 1/2 (al 'a) (al 'b)) (al 'c)))
+
+
+(provide (struct-out tricocycloid))
+(provide interval)
+(provide (struct-out a⊕))
+(provide (struct-out al))
