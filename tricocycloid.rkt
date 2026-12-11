@@ -82,18 +82,6 @@
 
 
 
-
-
-
-;; (define (leftAssoc trico e)
-;;   (match trico [(tricocycloid • ◦ ∗)
-;;      (match e
-;;        [(al x)          (al x)]
-;;        [(a⊕ p e (al y)) (a⊕ p (leftAssoc trico e) (al y))]
-;;        [(a⊕ p e1 e2)    (leftAssoc trico (leftTurn trico (a⊕ p e1 e2)))])]))
-
-
-
 ;; ;; Rewriting the tricocycloid.
 ;; (define (appears? trico x e)
 ;;   (match trico [(tricocycloid • ◦ ∗)
