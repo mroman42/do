@@ -12,14 +12,3 @@
 
 (define uncertainty
   (distribution ['(P) 3/4] ['(N) 1/4]))
-
-
-
-
-
-
-
-
-
-
-

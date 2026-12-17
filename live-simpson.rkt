@@ -13,4 +13,3 @@
    ['(X2 A failure)    12]
    ['(X2 B remission)  10]
    ['(X2 B failure)     5]))
-
