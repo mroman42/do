@@ -3,10 +3,6 @@
 (require do/tricocycloid)
 (require do/tricocycloid-rotations)
 
-;; (define (• p q) ((tricocycloid-• interval) p q))
-;; (define (◦ p q) ((tricocycloid-◦ interval) p q))
-;; (define (∗ p)   ((tricocycloid-∗ interval) p))
-
 
 ;; ASSOCIATING.
 (define (rightAssoc e)
@@ -23,7 +19,7 @@
      [(a⊕ p x (a⊕ p2 y1 y2))      (compose leftAssoc turnLeft)])
    e))
 
-(leftAssoc (rightAssoc (a⊕ 1/2 (a⊕ 1/3 (al 'x) (al 'y)) (al 'x))))
+
 
 (define (bring x e)
   (match e
@@ -100,3 +96,79 @@
 
 (define (weights-list e)
   (map (lambda (x) (list x (weightOf x e))) (variable-set e)))
+
+
+
+
+;; Display and struct.
+(struct Tristribution (tristribution)
+  #:transparent
+  #:methods gen:custom-write
+  [(define (write-proc x port mode)
+     (fprintf port (tristribution->string (weights-list (Tristribution-tristribution x)))))])
+
+(define (wrap x)   (Tristribution x))
+(define (unwrap x) (Tristribution-tristribution x))
+
+(define (list->string xs)
+  (apply format (string-join (make-list (length xs) "~a") "") xs))
+
+(define (term->string x v)
+      (format "~a[~a]" v (list->string x)))
+
+(define (tristribution->string xs)
+  (define/match (go xs)
+    [('()) ""]
+    [((cons (list x v) xs))
+     (string-append " + " (term->string x v) (go xs))])
+  (match xs ['() "⊥"] [(cons (list x v) xs)
+                       (string-append (term->string x v) (go xs))]))
+
+
+(wrap (a⊕ 1/2 (a⊕ 1/3 (al '(x)) (al '(y))) (al '(x))))
+
+
+(define (tri-return x) (al x))
+(define (tri-bind xs f)
+  (match xs
+    [(al x)     (f x)]
+    [(a⊕ p a b) (a⊕ p (tri-bind a f) (tri-bind b f))]))
+(define (tri-map xs f)
+  (match xs
+    [(al x)     (al (f x))]
+    [(a⊕ p a b) (a⊕ p (tri-map a f) (tri-map b f))]))
+
+
+(require do/monad)
+
+(define Dist
+  (monad
+   (lambda (x)    (wrap (tri-return x)))
+   (lambda (xs f) (wrap (tri-bind (unwrap xs) (lambda (x) (unwrap (f x))))))
+   (lambda (f xs) (wrap (tri-map (unwrap xs) f)))))
+
+
+(require do/notation/leftDo)
+
+(define uniformDoor
+  (wrap (a⊕ 2/3 (a⊕ 1/2 (al '(L)) (al '(M))) (al '(R)))))
+
+(define (host car choice)
+  (match (cons car choice)
+    [(cons 'L 'L)  (wrap (a⊕ 1/2 (al '(M)) (al '(R))))]
+    [(cons 'L 'M)  (wrap (al '(R)))]
+    [(cons 'L 'R)  (wrap (al '(L)))]
+    [(cons 'M 'L)  (wrap (al '(R)))]
+    [(cons 'M 'M)  (wrap (a⊕ 1/2 (al '(L)) (al '(R))))]
+    [(cons 'M 'R)  (wrap (al '(L)))]
+    [(cons 'R 'L)  (wrap (al '(M)))]
+    [(cons 'R 'M)  (wrap (al '(L)))]
+    [(cons 'R 'R)  (wrap (a⊕ 1/2 (al '(L)) (al '(M))))]))
+
+(do Dist
+    (x) <- uniformDoor
+    (c) <- (host 'L x)
+    return (c))
+
+
+(provide weights-list)
