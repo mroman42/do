@@ -3,6 +3,9 @@
 (require do/notation/normDo)
 (require do/intervene/derive-interventions)
 
-(provide (all-from-out do/notation/normDo))
+(provide do)
+(provide observe)
 (provide intervene)
-(provide interveneStx)
+(provide uniform)
+(provide define/table)
+(provide intervene-showSyntax)

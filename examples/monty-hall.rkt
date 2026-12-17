@@ -29,6 +29,7 @@
 
 (define uniformDoor (uniform '(L) '(M) '(R)))
 
+
 ;; HOST.
 ;; Let us first formalize the behaviour of the host: it
 ;; picks randomly and uniformly among the doors that have
@@ -46,8 +47,8 @@
     [(cons 'R 'M)  (uniform '(L))]
     [(cons 'R 'R)  (uniform '(L) '(M))]))
 
-;; FORMULATION.
 
+;; FORMULATION.
 ;; Let us formalize the Monty Hall problem using
 ;; do-notation. We repeat the exact same formalization
 ;; twice: once using right-associating do-notation and
@@ -77,4 +78,3 @@
 
 (l-monty-hall)
 (r-monty-hall)
-

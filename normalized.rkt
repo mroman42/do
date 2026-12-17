@@ -98,8 +98,6 @@
     [(_ [x v] rest ...)  (cons (pair x v) (distribution rest ...))]
     [(_)                 (list)]))
 
-
-
 (define-syntax distribution-table
   (syntax-rules ()
     [(_ rest ...)  (from-table (distribution rest ...))]))
@@ -109,6 +107,9 @@
   (syntax-rules ()
     [(_ x ...) (dist-uniform (list x ...))])) 
 
+(define-syntax define/table
+  (syntax-rules ()
+    [(_ name (x ...)) (define name (distribution-table x ...))]))
 
 
 (check-equal?
@@ -175,4 +176,5 @@
  uniform
  distribution
  distribution-table
+ define/table
  from-table)
