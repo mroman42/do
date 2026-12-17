@@ -1,8 +1,10 @@
 #lang racket
 
-(require do/tricocycloid)
-(require do/tricocycloid-rotations)
+(require do/tricocycloid/tricocycloid)
+(require do/tricocycloid/rotations)
+(require do/tricocycloid/instance-interval)
 
+(provide-rotations interval)
 
 ;; ASSOCIATING.
 (define (rightAssoc e)
