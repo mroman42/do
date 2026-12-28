@@ -3,6 +3,7 @@
 (require do/tricocycloid/tricocycloid)
 (require (for-syntax racket/syntax syntax/parse))
 
+
 ;; Rotations of a tricocycloid tree, parameterized by the tricocycloid.
 
 (define-syntax (provide-rotations stx)
@@ -63,8 +64,7 @@
          (provide onTheLeft)
          (provide onTheRight)
 
-         )
-     ]))
+         )]))
 
 (provide provide-rotations)
 

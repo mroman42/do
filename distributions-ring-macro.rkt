@@ -1,6 +1,6 @@
 #lang racket
 
-(require do/ring)
+(require do/ring/ring)
 (require do/monad)
 (require (for-syntax racket/syntax syntax/parse))
 
