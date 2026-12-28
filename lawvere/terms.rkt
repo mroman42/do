@@ -75,8 +75,33 @@
      (unify (map (lambda (e) (substitute-in-eq e x t)) equations))]
     ))
 
+(define (unifier equations)
+  (define (go acc equations)
+    (match equations
+    
+      ;; Empty equations: return
+      ['()  acc]
 
-(unify (list (equation (EXPR (f (f x y) z)) (EXPR (f a (f b c))))))
+      ;; Trivial equation case: continue.
+      [(cons (equation x x) eqs) (go acc eqs)]
+
+      ;; Decomposition case: remove outer structure.
+      [(cons (equation (generator f a) (generator f b)) eqs)
+       (go acc (append (map equation a b) eqs))]
+      ;; Decomposition case: fail.
+      [(cons (equation (generator f a) (generator g b)) eqs)
+       #f]
+
+      ;; Elimination case: unification.
+      [(cons (equation (variable x) t) eqs)
+       (go (cons (list x t) acc) (map (lambda (e) (substitute-in-eq e x t)) equations))]
+      [(cons (equation t (variable x)) eqs)
+       (go (cons (list x t) acc) (map (lambda (e) (substitute-in-eq e x t)) equations))]
+      ))
+
+    (go '() equations))
+
+(unifier (list (equation (EXPR (f (f x y) z)) (EXPR (f a (f b c))))))
 
 
 (define (critical-pairs-between s t)
