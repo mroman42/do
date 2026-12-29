@@ -44,38 +44,30 @@
     [(_ x) (list (EXPR x))]
     [(_ x y ...) (cons (EXPR x) (EXPRLIST y ...))]))
 
+(define-syntax EQT
+  (syntax-rules (=)
+    [(_ x = y) (equation (EXPR x) (EXPR y))]))
+
 (substitute-in (EXPR (f x y)) 'x (EXPR (h z)))
 
 
+;; UNIFICATION.
+(struct unifier (rewrites)
+  #:transparent
+  #:methods gen:custom-write
+  [(define (write-proc x port mode)
+     (fprintf port "#:unifier ~a"
+              (format-unifier (unifier-rewrites x))))])
+
+(define (format-unifier u)
+  (format "{~a|}"
+          (apply string-append
+                 (map (match-lambda [(list v t) (format "| ~a => ~a " v t)]) u))))
+
+
 ;; Unification algorithm.
-(define (unify equations)
-  (match equations
-    
-    ;; Error: empty equations.
-    ['()  (error "Equations should not be empty!")]
-
-    ;; Final case: vacuous equation, return MGU.
-    [(cons (equation x x) '())
-     x]
-
-    ;; Trivial equation case: continue.
-    [(cons (equation x x) eqs) (unify eqs)]
-    
-    ;; Decomposition case: remove outer structure.
-    [(cons (equation (generator f a) (generator f b)) eqs)
-     (unify (append (map equation a b) equations))]
-    ;; Decomposition case: fail.
-    [(cons (equation (generator f a) (generator g b)) eqs)
-     '()]
-
-    ;; Elimination case: unification.
-    [(cons (equation (variable x) t) eqs)
-     (unify (map (lambda (e) (substitute-in-eq e x t)) equations))]
-    [(cons (equation t (variable x)) eqs)
-     (unify (map (lambda (e) (substitute-in-eq e x t)) equations))]
-    ))
-
-(define (unifier equations)
+;; It is missing the infinitely recursive case.
+(define (unify-equations equations)
   (define (go acc equations)
     (match equations
     
@@ -101,11 +93,23 @@
 
     (go '() equations))
 
-(define (display-unifier u)
-  (display (apply string-append (map (match-lambda [(list v t) (format "~a -> ~a\n" v t)]) u))))
+(define (unify eq) (unify-equations (list eq)))
 
-(display-unifier 
- (unifier (list (equation (EXPR (f (f x y) z)) (EXPR (f a (f b c)))))))
+(define (apply-unifier u t)
+  (define (go l t)
+    (match l
+      ['() t]
+      [(cons (list v s) l) (go l (substitute-in t v s))]))
+  (go (unifier-rewrites u) t))
+
+
+(unifier
+ (unify (EQT (m (m x y) z) = (m a (m b c)))))
+
+(apply-unifier
+ (unifier
+  (unify (EQT (m (m x y) z) = (m a (m b c)))))
+ (EXPR (m (m x y) z)))
 
 
 (define (critical-pairs-between s t)
@@ -114,4 +118,24 @@
       [(variable x)    '()]
       [(generator f a) (cons (list s t) (apply append (map (lambda (x) (positions s x)) a)))]))
   
-  (map (match-lambda ((list a b) (unify (list (equation a b))))) (positions s t)))
+  (map (match-lambda ((list a b) (unifier (unify (equation a b))))) (positions s t)))
+
+(critical-pairs-between (EXPR (m (m x y) z)) (EXPR (m a (m b c))))
+
+(struct rewriting-rule (source target)
+  #:transparent
+  #:methods gen:custom-write
+  [(define (write-proc x port mode)
+     (fprintf port "#:rule [~a => ~a]"
+              (rewriting-rule-source x)
+              (rewriting-rule-target x)))])
+
+(define-syntax RULE
+  (syntax-rules (=>)
+    [(_ x => y) (rewriting-rule (EXPR x) (EXPR y))]))
+
+
+(RULE (m (m x y) z) => (m x (m y z)))
+(RULE (m x x) => (m x y))
+
+
