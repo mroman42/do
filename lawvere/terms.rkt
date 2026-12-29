@@ -101,7 +101,11 @@
 
     (go '() equations))
 
-(unifier (list (equation (EXPR (f (f x y) z)) (EXPR (f a (f b c))))))
+(define (display-unifier u)
+  (display (apply string-append (map (match-lambda [(list v t) (format "~a -> ~a\n" v t)]) u))))
+
+(display-unifier 
+ (unifier (list (equation (EXPR (f (f x y) z)) (EXPR (f a (f b c)))))))
 
 
 (define (critical-pairs-between s t)
